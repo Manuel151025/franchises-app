@@ -1,6 +1,7 @@
 using System.Reflection;
 using Franchises.Api.Data;
 using Franchises.Api.Errors;
+using Franchises.Api.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 
@@ -26,6 +27,9 @@ builder.Services.AddSwaggerGen(options =>
 // ---------- Database ----------
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// ---------- Application services (one instance per HTTP request) ----------
+builder.Services.AddScoped<IFranchiseService, FranchiseService>();
 
 // ---------- Error handling: every error becomes a ProblemDetails JSON, never a stack trace ----------
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
