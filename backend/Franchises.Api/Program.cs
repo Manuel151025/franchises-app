@@ -1,18 +1,40 @@
+using System.Reflection;
 using Franchises.Api.Data;
+using Franchises.Api.Errors;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------- Controllers and Swagger ----------
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Franchises API",
+        Version = "v1",
+        Description = "Manage franchises, their branches and the products (with stock) of each branch."
+    });
+
+    // Shows the /// <summary> comments of the controllers in Swagger UI.
+    var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFile));
+});
 
 // ---------- Database ----------
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// ---------- Error handling: every error becomes a ProblemDetails JSON, never a stack trace ----------
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+
 var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 // Applies pending EF Core migrations on startup, so the database is ready with a single "dotnet run".
 using (var scope = app.Services.CreateScope())
