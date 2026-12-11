@@ -28,7 +28,7 @@ Fullstack application to manage **franchises**, their **branches** and the **pro
 |---|---|---|
 | .NET SDK | 8.0.x | `dotnet --list-sdks` |
 | EF Core CLI (only to create migrations) | 8.0.x | `dotnet ef --version` |
-| Node.js | 18 or newer (tested with 26) | `node -v` |
+| Node.js | 20 or newer (tested with 26) | `node -v` |
 | npm | 9 or newer | `npm -v` |
 | Docker (optional, only for the Docker setup) | Docker Engine with Compose v2 | `docker compose version` |
 
@@ -245,5 +245,5 @@ A repository layer was intentionally not added: EF Core's `DbContext` already im
 ## Git workflow
 
 - `main` only receives changes through Pull Requests.
-- One branch per feature: `feature/backend-setup`, `feature/franchise-module`, `feature/product-module`, `feature/frontend`, `test/unit-tests`, `docs/readme`, `feature/docker-deploy`.
+- One branch per feature: `feature/backend-setup`, `feature/franchise-module`, `feature/product-module`, `feature/frontend`, `test/unit-tests`, `docs/readme`, `feature/docker-deploy`, `fix/react-router-v7`.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
