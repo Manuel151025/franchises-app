@@ -5,6 +5,8 @@ Fullstack application to manage **franchises**, their **branches** and the **pro
 - **Backend:** ASP.NET Core 8 Web API + Entity Framework Core + SQLite
 - **Frontend:** React 18 + Vite + React Router
 
+**Live demo:** https://franquicias.manuelcardenas.online · **Swagger:** https://franquicias.manuelcardenas.online/swagger
+
 ---
 
 ## Features
@@ -15,6 +17,8 @@ Fullstack application to manage **franchises**, their **branches** and the **pro
 - Update the stock of a product.
 - **Report (bonus):** the product with the highest stock in each branch of a franchise.
 - **Unit tests (bonus):** xUnit tests for the business services.
+- **Docker (bonus):** the full stack runs with a single `docker compose up`.
+- **Cloud deployment (bonus):** deployed on a VPS with Dokploy, served over HTTPS.
 
 ---
 
@@ -26,6 +30,7 @@ Fullstack application to manage **franchises**, their **branches** and the **pro
 | EF Core CLI (only to create migrations) | 8.0.x | `dotnet ef --version` |
 | Node.js | 18 or newer (tested with 26) | `node -v` |
 | npm | 9 or newer | `npm -v` |
+| Docker (optional, only for the Docker setup) | Docker Engine with Compose v2 | `docker compose version` |
 
 **Database:** SQLite. Nothing needs to be installed: the database file (`franchises.db`) is created automatically the first time the API starts.
 
@@ -75,6 +80,37 @@ The frontend calls the API at `http://localhost:5080` by default. To use another
 cd backend
 dotnet test
 ```
+
+### 5. Run everything with Docker (optional)
+
+From the repository root:
+
+```bash
+docker compose up --build
+```
+
+- App: http://localhost:8080
+- Swagger UI: http://localhost:8080/swagger
+
+Stop it with `docker compose down`. The data is kept in the `api-data` volume; `docker compose down -v` deletes it.
+
+---
+
+## Docker and deployment
+
+```
+Browser ──► web (nginx) ── serves the built React app
+               └── /api and /swagger ──► api (ASP.NET Core) ──► SQLite file in the api-data volume
+```
+
+- **Multi-stage images:** the .NET SDK and Node are only used to build; the final images contain just the ASP.NET Core runtime and nginx with the static files.
+- **Single origin:** nginx forwards `/api` and `/swagger` to the API container, so the browser talks to one domain, CORS is not needed and the API is not exposed directly. The frontend is built with `VITE_API_URL=/` (relative URLs).
+- **Configuration through environment variables:** the connection string is set with `ConnectionStrings__DefaultConnection`; no code changes are needed between environments.
+- **Persistence:** the SQLite file lives in a named volume, so it survives restarts and redeploys. Migrations are applied on startup.
+- **Security:** the API container runs as a non-root user and nginx hides its version.
+- `docker-compose.yml` only uses `expose` (no published ports), as the server routes traffic with its own reverse proxy. `docker-compose.override.yml` is loaded automatically by `docker compose up` and publishes port 8080 for local use only.
+
+**Production:** the compose project runs on a VPS managed with [Dokploy](https://dokploy.com). An nginx reverse proxy on the host terminates HTTPS with a Let's Encrypt certificate (certbot) and forwards the requests to Dokploy's Traefik, which routes them to the `web` container.
 
 ---
 
@@ -147,7 +183,9 @@ Every error is returned as a [ProblemDetails](https://datatracker.ietf.org/doc/h
 
 ```
 /
+├── docker-compose.yml     Full stack (api + web) for Docker
 ├── backend/
+│   ├── Dockerfile         Multi-stage build of the API
 │   ├── Franchises.sln
 │   ├── Franchises.Api/
 │   │   ├── Controllers/   HTTP layer: routes, status codes, no business logic
@@ -159,6 +197,8 @@ Every error is returned as a [ProblemDetails](https://datatracker.ietf.org/doc/h
 │   │   └── Migrations/    EF Core migrations
 │   └── Franchises.Tests/  xUnit tests for the services
 └── frontend/
+    ├── Dockerfile         Builds the app and serves it with nginx
+    ├── nginx.conf         Serves the SPA and proxies /api and /swagger to the API
     └── src/
         ├── api/           One module per resource + a shared HTTP client
         ├── hooks/         useApiData: loading / error / reload state
@@ -196,13 +236,14 @@ A repository layer was intentionally not added: EF Core's `DbContext` already im
 - Pagination for the lists.
 - Update and delete operations.
 - Authentication and authorization.
-- Docker Compose and cloud deployment.
 - Integration tests for the endpoints (`WebApplicationFactory`).
+- A CI pipeline (GitHub Actions) that runs the tests and builds the Docker images on every pull request.
+- A database server (SQL Server or PostgreSQL) instead of SQLite to run several API instances.
 
 ---
 
 ## Git workflow
 
 - `main` only receives changes through Pull Requests.
-- One branch per feature: `feature/backend-setup`, `feature/franchise-module`, `feature/product-module`, `feature/frontend`, `test/unit-tests`, `docs/readme`.
+- One branch per feature: `feature/backend-setup`, `feature/franchise-module`, `feature/product-module`, `feature/frontend`, `test/unit-tests`, `docs/readme`, `feature/docker-deploy`.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
