@@ -1,0 +1,6 @@
+# Local only: "docker compose up" merges this file automatically and publishes the app on http://localhost:8080.
+# Deployments that pass "-f docker-compose.yml" explicitly (such as Dokploy) do not load it.
+services:
+  web:
+    ports:
+      - "8080:80"

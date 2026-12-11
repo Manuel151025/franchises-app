@@ -1,0 +1,24 @@
+# Full stack: React app served by nginx + ASP.NET Core API + SQLite.
+# Local run:  docker compose up --build   ->  http://localhost:8080
+# (docker-compose.override.yml publishes the port locally; servers such as Dokploy route traffic with their own proxy)
+services:
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      - ConnectionStrings__DefaultConnection=Data Source=/app/data/franchises.db
+    volumes:
+      - api-data:/app/data # the SQLite file survives restarts and redeploys
+    expose:
+      - "8080"
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    expose:
+      - "80"
+
+volumes:
+  api-data:
