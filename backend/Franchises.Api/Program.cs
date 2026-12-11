@@ -31,6 +31,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // ---------- Application services (one instance per HTTP request) ----------
 builder.Services.AddScoped<IFranchiseService, FranchiseService>();
 builder.Services.AddScoped<IBranchService, BranchService>();
+builder.Services.AddScoped<IProductService, ProductService>();
 
 // ---------- Error handling: every error becomes a ProblemDetails JSON, never a stack trace ----------
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
