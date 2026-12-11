@@ -1,0 +1,28 @@
+# ---------- .NET ----------
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# SQLite database files (created automatically when the API starts)
+*.db
+*.db-shm
+*.db-wal
+
+# ---------- Node / React ----------
+node_modules/
+dist/
+*.log
+
+# Environment files (keep only the .example)
+.env
+.env.*
+!.env.example
+
+# ---------- Editors / OS ----------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
